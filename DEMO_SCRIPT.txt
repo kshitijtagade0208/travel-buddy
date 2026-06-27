@@ -1,0 +1,37 @@
+[0:00 — HOOK]
+Planning a vacation shouldn't feel like a second job, with dozens of open tabs, conflicting schedules, and constant context switching. That's why I built TravelBuddy—a secure, intelligent multi-agent travel concierge that plans your entire trip in seconds.
+(pause)
+
+[0:20 — WHAT IT IS]
+TravelBuddy is a Concierge Agent designed to handle planning, scheduling, and local discoveries. It uses the Google ADK 2.0 Workflow framework to connect multiple specialized agents into a seamless planning pipeline, complete with safety guardrails and a human-in-the-loop confirmation step.
+(pause)
+
+[0:40 — SHOW THE BANNER]
+(show assets/cover_page_banner.png)
+As you can see from our cover banner, TravelBuddy works as a comprehensive concierge—generating personalized itineraries, local dining plans, and weather insights.
+(pause)
+
+[1:00 — ARCHITECTURE]
+(show assets/architecture_diagram.png)
+Let's look at the underlying architecture. When a user submits a travel request, it first passes through our Security Checkpoint. If it's flagged, the request is instantly routed to a security failure node. If it's safe, control moves to the main Orchestrator. 
+The Orchestrator coordinates the work between two specialized sub-agents: the Itinerary Agent, which builds a day-by-day timetable, and the Local Guide Agent, which suggest food and sights. Both sub-agents query a local Model Context Protocol server over stdio to fetch real-time weather, attraction reviews, and dining recommendations.
+Once the Orchestrator aggregates the draft, it routes to the Human Approval node, which pauses the workflow and asks for direct user confirmation before passing the final output to the user.
+(pause)
+
+[2:00 — LIVE DEMO]
+(switch to playground at localhost:18081)
+Now, let's see it in action. I'll enter a typical travel query: "Help me plan a 5-day trip to Tokyo."
+As I send this, notice the prompt passes through the safety check. The Orchestrator receives the query, and triggers both the Itinerary Agent and the Local Guide Agent. The sub-agents make calls to our custom MCP server tools: get_weather, get_attractions, and search_restaurants.
+The Orchestrator compiles the results into a combined draft proposal.
+Now, the workflow halts. The playground UI displays a prompt asking: "Do you approve this itinerary? Reply yes or describe changes."
+If I reply with modifications—for example, "Change day 3 to focus on museum visits"—the workflow loops back, the agents regenerate that part, and present a new draft. Once I reply "yes", the workflow completes and gives me my confirmed travel proposal.
+(pause)
+
+[3:00 — SECURITY & MCP]
+Security is baked in at the foundation. If I try to input sensitive data, like a passport number or email, the Security Checkpoint rejects the request. It also defends against prompt injections and validates that travel durations do not exceed 30 days, logging all events in a structured JSON audit trail.
+Our custom MCP server allows the agents to query specific local tools, keeping the core LLM focused on orchestration rather than data fetching.
+(pause)
+
+[3:30 — IMPACT / CLOSE]
+TravelBuddy shows the power of multi-agent collaboration under a strict, stateful workflow. It simplifies travel planning for everyday users while ensuring corporate compliance and data safety. 
+Thank you, and I'd love to hear your thoughts!
